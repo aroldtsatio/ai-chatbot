@@ -7,11 +7,23 @@ const portfolioData = require("./portfolioData");
 
 const app = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "https://portfolio.aroldtsatio.com",
+    ],
+  })
+);
+
 app.use(express.json());
 
 const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
+});
+
+app.get("/", (req, res) => {
+  res.send("Backend is running");
 });
 
 app.post("/chat", async (req, res) => {
@@ -22,9 +34,9 @@ app.post("/chat", async (req, res) => {
   }
 
   try {
-   const response = await client.responses.create({
-  model: "gpt-5.4-mini",
-  input: `
+    const response = await client.responses.create({
+      model: "gpt-5.4-mini",
+      input: `
 You are the portfolio assistant of Arold Awoubeng Tsatio.
 
 Use the information below to answer questions about Arold's background, skills, projects, and profile.
@@ -37,8 +49,8 @@ ${portfolioData}
 User question:
 ${userMessage}
 `,
-  max_output_tokens: 300,
-});
+      max_output_tokens: 300,
+    });
 
     res.json({
       reply: response.output_text,
@@ -54,5 +66,5 @@ ${userMessage}
 const port = process.env.PORT || 3000;
 
 app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
+  console.log(`Server running on port ${port}`);
 });
